@@ -1,0 +1,24 @@
+structure-aware-fedala
+Copyright 2026 Mert Coskuner
+
+This project is a structure-aware extension of the FedALA personalized
+federated learning algorithm, built on top of the OpenFGL federated graph
+learning library (https://github.com/xkLi-Allen/OpenFGL).
+
+The vast majority of the source tree (the openfgl/ package, excluding the files
+listed below) is unmodified or lightly modified OpenFGL code, distributed under
+the MIT License; see LICENSE for the original copyright notice.
+
+Files added or substantially authored as part of this project:
+  - openfgl/flcore/fedala_sa/         (client.py, server.py, __init__.py, config)
+  - openfgl/utils/privacy_utils2.py   (structure-aware differential privacy)
+  - run_fedala_sa.py                  (main benchmark harness)
+  - run_reproduction.py              (FedALA baseline reproduction)
+  - plots.py                          (figure generation)
+  - small edits to openfgl/utils/basic_utils.py (algorithm registry)
+
+These additions are also released under the MIT License.
+
+The Adaptive Local Aggregation (ALA) mechanism is due to:
+  Zhang et al., "FedALA: Adaptive Local Aggregation for Personalized
+  Federated Learning", AAAI 2023.

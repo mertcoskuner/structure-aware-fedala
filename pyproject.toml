@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+# This package builds on the OpenFGL federated graph learning library
+# (https://github.com/xkLi-Allen/OpenFGL, MIT). The structure-aware FedALA
+# extension (openfgl/flcore/fedala_sa/, openfgl/utils/privacy_utils2.py and the
+# top-level run/plot scripts) is the contribution of this repository.
+[project]
+name = "structure-aware-fedala"
+version = "0.1.0"
+readme = "README.md"
+authors = [
+    { name = "Mert Coskuner" }
+]
+description = "Structure-aware personalized federated graph learning: extending FedALA with topology-weighted aggregation, proximal regularization, and degree-calibrated differential privacy. Built on the OpenFGL benchmark library."
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+
+
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+dependencies = [
+    "requests>=2.13.0,<3.0.0"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/mertcoskuner/structure-aware-fedala"
+"Base library (OpenFGL)" = "https://github.com/xkLi-Allen/OpenFGL/"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["openfgl*"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["openfgl"]
+

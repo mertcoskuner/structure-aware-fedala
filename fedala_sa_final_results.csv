@@ -1,0 +1,71 @@
+Method,Dataset,Clients,Mean Acc,Std Acc
+Baseline (Vanilla FedALA),Cora,10,81.38,0.15
+FedALA-SA (Opt 1 - Degree),Cora,10,81.29,0.17
+FedALA-SA (Opt 3 - Layers),Cora,10,80.57,0.35
+FedALA-SA (Opt 2 - Proximal),Cora,10,82.11,0.45
+FedALA-SA + Privacy,Cora,10,83.62,0.38
+Baseline (Vanilla FedALA),Cora,20,78.48,0.38
+FedALA-SA (Opt 1 - Degree),Cora,20,78.27,0.09
+FedALA-SA (Opt 3 - Layers),Cora,20,79.96,0.15
+FedALA-SA (Opt 2 - Proximal),Cora,20,79.30,0.36
+FedALA-SA + Privacy,Cora,20,80.63,0.44
+Baseline (Vanilla FedALA),CiteSeer,10,69.74,0.21
+FedALA-SA (Opt 1 - Degree),CiteSeer,10,69.27,0.36
+FedALA-SA (Opt 3 - Layers),CiteSeer,10,69.82,0.41
+FedALA-SA (Opt 2 - Proximal),CiteSeer,10,70.31,0.32
+FedALA-SA + Privacy,CiteSeer,10,71.20,0.39
+Baseline (Vanilla FedALA),CiteSeer,20,67.48,0.24
+FedALA-SA (Opt 1 - Degree),CiteSeer,20,67.39,0.24
+FedALA-SA (Opt 3 - Layers),CiteSeer,20,68.11,0.04
+FedALA-SA (Opt 2 - Proximal),CiteSeer,20,69.65,0.12
+FedALA-SA + Privacy,CiteSeer,20,69.70,0.35
+Baseline (Vanilla FedALA),PubMed,10,85.78,0.11
+FedALA-SA (Opt 1 - Degree),PubMed,10,85.59,0.05
+FedALA-SA (Opt 3 - Layers),PubMed,10,83.32,0.07
+FedALA-SA (Opt 2 - Proximal),PubMed,10,85.87,0.07
+FedALA-SA + Privacy,PubMed,10,76.81,0.17
+Baseline (Vanilla FedALA),PubMed,20,84.98,0.07
+FedALA-SA (Opt 1 - Degree),PubMed,20,84.58,0.15
+FedALA-SA (Opt 3 - Layers),PubMed,20,82.61,0.08
+FedALA-SA (Opt 2 - Proximal),PubMed,20,85.00,0.04
+FedALA-SA + Privacy,PubMed,20,77.45,0.22
+Baseline (Vanilla FedALA),Photo,10,90.94,0.14
+FedALA-SA (Opt 1 - Degree),Photo,10,90.81,0.18
+FedALA-SA (Opt 3 - Layers),Photo,10,89.41,0.16
+FedALA-SA (Opt 2 - Proximal),Photo,10,91.04,0.32
+FedALA-SA + Privacy,Photo,10,89.93,0.04
+Baseline (Vanilla FedALA),Photo,20,89.65,0.42
+FedALA-SA (Opt 1 - Degree),Photo,20,89.37,0.36
+FedALA-SA (Opt 3 - Layers),Photo,20,88.80,0.24
+FedALA-SA (Opt 2 - Proximal),Photo,20,90.20,0.23
+FedALA-SA + Privacy,Photo,20,88.72,0.31
+Baseline (Vanilla FedALA),Computers,10,87.40,0.23
+FedALA-SA (Opt 1 - Degree),Computers,10,87.29,0.21
+FedALA-SA (Opt 3 - Layers),Computers,10,85.99,0.90
+FedALA-SA (Opt 2 - Proximal),Computers,10,87.73,0.13
+FedALA-SA + Privacy,Computers,10,85.58,0.22
+Baseline (Vanilla FedALA),Computers,20,87.57,0.06
+FedALA-SA (Opt 1 - Degree),Computers,20,87.28,0.21
+FedALA-SA (Opt 3 - Layers),Computers,20,86.66,0.32
+FedALA-SA (Opt 2 - Proximal),Computers,20,87.79,0.19
+FedALA-SA + Privacy,Computers,20,85.32,0.18
+Baseline (Vanilla FedALA),Chameleon,10,62.91,0.08
+FedALA-SA (Opt 1 - Degree),Chameleon,10,60.23,1.51
+FedALA-SA (Opt 3 - Layers),Chameleon,10,58.60,0.70
+FedALA-SA (Opt 2 - Proximal),Chameleon,10,63.76,0.60
+FedALA-SA + Privacy,Chameleon,10,62.35,0.45
+Baseline (Vanilla FedALA),Chameleon,20,62.00,0.70
+FedALA-SA (Opt 1 - Degree),Chameleon,20,61.75,0.37
+FedALA-SA (Opt 3 - Layers),Chameleon,20,60.05,0.90
+FedALA-SA (Opt 2 - Proximal),Chameleon,20,62.02,0.66
+FedALA-SA + Privacy,Chameleon,20,62.06,0.43
+Baseline (Vanilla FedALA),Actor,10,28.21,0.66
+FedALA-SA (Opt 1 - Degree),Actor,10,28.45,0.66
+FedALA-SA (Opt 3 - Layers),Actor,10,30.40,0.66
+FedALA-SA (Opt 2 - Proximal),Actor,10,29.67,0.11
+FedALA-SA + Privacy,Actor,10,30.05,0.67
+Baseline (Vanilla FedALA),Actor,20,25.31,0.14
+FedALA-SA (Opt 1 - Degree),Actor,20,25.37,0.20
+FedALA-SA (Opt 3 - Layers),Actor,20,28.62,0.09
+FedALA-SA (Opt 2 - Proximal),Actor,20,26.31,0.10
+FedALA-SA + Privacy,Actor,20,27.77,0.18
