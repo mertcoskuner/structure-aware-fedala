@@ -10,11 +10,11 @@ python -m pip install -e .
 echo "========================================================"
 echo "Running FedALA reproduction (baseline)"
 echo "========================================================"
-python run_reproduction.py
+python main.py --experiment reproduce
 
 echo "========================================================"
 echo "Running structure-aware FedALA (3 options + DP)"
 echo "========================================================"
-python run_fedala_sa.py
+python main.py --experiment structure_aware
 
 echo "All experiments completed."

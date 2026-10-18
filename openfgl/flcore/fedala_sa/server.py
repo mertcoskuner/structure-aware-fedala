@@ -2,8 +2,8 @@ import torch
 from openfgl.flcore.base import BaseServer
 
 class FedALAServer(BaseServer):
-    """
-    FedALAServer implements the server-side logic for FedALA algorithm.
+    """FedALA server: sample-weighted averaging, weighted by sample count times average
+    degree under option 1.
     """
     
     def __init__(self, args, global_data, data_dir, message_pool, device):
@@ -11,11 +11,8 @@ class FedALAServer(BaseServer):
         self.fedala_sa_option = getattr(args, 'fedala_sa_option', None)
     
     def execute(self):
-        """
-        Execute server-side aggregation.
-        """
+        """Aggregate the sampled clients' weights into the global model."""
         with torch.no_grad():
-            # Calculate total weight (samples or samples * degree)
             total_weight = 0.0
             client_weights = {}
             
@@ -24,9 +21,6 @@ class FedALAServer(BaseServer):
                 num_samples = msg["num_samples"]
                 
                 if self.fedala_sa_option == 1 and "avg_degree" in msg:
-                    # Option 1: Scale by average node degree
-                    # Weight = num_samples * avg_degree
-                    # This increases importance of clients with denser subgraphs
                     weight = num_samples * msg["avg_degree"]
                 else:
                     weight = num_samples
@@ -34,11 +28,9 @@ class FedALAServer(BaseServer):
                 client_weights[client_id] = weight
                 total_weight += weight
             
-            # Weighted aggregation
             for it, client_id in enumerate(self.message_pool["sampled_clients"]):
                 weight = client_weights[client_id] / total_weight
                 
-                # Aggregate parameters
                 for (local_param, global_param) in zip(
                     self.message_pool[f"client_{client_id}"]["weight"],
                     self.task.model.parameters()
@@ -49,6 +41,7 @@ class FedALAServer(BaseServer):
                         global_param.data += weight * local_param
     
     def send_message(self):
+        """Broadcast the global model weights."""
         self.message_pool["server"] = {
             "weight": list(self.task.model.parameters())
         }

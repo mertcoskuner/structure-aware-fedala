@@ -72,9 +72,7 @@ The contribution of this repository is the structure-aware extension. The files 
 
 - `openfgl/flcore/fedala_sa/` — the structure-aware FedALA client and server (`client.py`, `server.py`, `__init__.py`, config).
 - `openfgl/utils/privacy_utils2.py` — the structure-aware differential privacy mechanism.
-- `run_fedala_sa.py` — the main multi-seed benchmark harness (5 methods × 7 datasets × 2 client counts × 3 seeds) with ablation/convergence/scalability plotting.
-- `run_reproduction.py` — the vanilla FedALA baseline reproduction across the 7 datasets.
-- `plots.py` — figure generation from the raw benchmark log.
+- `main.py`, `args.py`, `structure_aware.py`, `reproduce.py`, `log_plots.py` and `src/` — the benchmark harness (5 methods × 7 datasets × 2 client counts × 3 seeds), the vanilla FedALA reproduction and the figures.
 - small edits to `openfgl/utils/basic_utils.py` to register the `fedala_sa` algorithm.
 
 See [`NOTICE`](NOTICE) for the exact attribution split.
@@ -107,12 +105,12 @@ Datasets are **not** shipped with this repository. OpenFGL auto-downloads the Pl
 ## Reproducing the experiments
 
 ```bash
-python run_reproduction.py   # vanilla FedALA baseline across the 7 datasets
-python run_fedala_sa.py      # main benchmark: 5 methods x 7 datasets x 2 client counts x 3 seeds
-python plots.py              # regenerate figures from a saved benchmark log
+python main.py --experiment reproduce          # vanilla FedALA baseline across the 7 datasets
+python main.py --experiment structure_aware    # main benchmark: 5 methods x 7 datasets x 2 client counts x 3 seeds
+python main.py --experiment log_plots --log_file benchmark_log.out   # figures from a saved benchmark log
 ```
 
-`run_fedala_sa.py` writes `fedala_sa_final_results.csv` and the ablation/scalability figures. `plots.py` parses a raw run log (set `log_filename` at the top of the file) into per-dataset convergence, fairness, and generalization plots.
+`--experiment structure_aware` writes `fedala_sa_final_results.csv` and the ablation, scalability and convergence figures under `plots/`; `--datasets` narrows the run (default: all seven). `--experiment log_plots` parses a raw run log into per-dataset convergence, fairness and generalization plots. OpenFGL options (for example `--gpuid`) can be passed on the same command line.
 
 For cluster runs, `slurm_fedala_sa.sh` and `slurm_reproduction.sh` are provided as generic Slurm templates (adjust `--partition`, GPU resources, and environment activation for your site). `run_all.sh` runs the full pipeline locally.
 
@@ -127,9 +125,12 @@ structure-aware-fedala/
 │   └── utils/
 │       ├── basic_utils.py           # edited: algorithm registry
 │       └── privacy_utils2.py        # NEW: structure-aware DP
-├── run_fedala_sa.py                 # NEW: main benchmark harness
-├── run_reproduction.py             # NEW: baseline reproduction
-├── plots.py                         # NEW: figure generation
+├── main.py                          # NEW: entry point (--experiment structure_aware | reproduce | log_plots)
+├── args.py                          # NEW: command-line options
+├── structure_aware.py               # NEW: main benchmark runner
+├── reproduce.py                     # NEW: FedALA baseline reproduction runner
+├── log_plots.py                     # NEW: figures from a raw benchmark log
+├── src/                             # NEW: scenario grid, experiment loops, plotting helpers
 ├── plots/                           # generated figures (ablation, convergence, ...)
 ├── fedala_sa_final_results.csv      # full 70-row benchmark table (mean±std, 3 seeds)
 ├── slurm_fedala_sa.sh               # generic Slurm template

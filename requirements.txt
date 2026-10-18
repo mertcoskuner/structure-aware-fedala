@@ -23,3 +23,9 @@ seaborn>=0.12
 networkx>=3.0
 tqdm>=4.60
 requests>=2.13
+scikit-network>=0.33
+pymetis>=2023.1
+munkres>=1.1
+
+# Only for other OpenFGL baselines and analysis utilities:
+#   ogb fvcore dgl dtaidistance cytoolz pynndescent

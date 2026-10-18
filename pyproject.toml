@@ -39,3 +39,5 @@ include = ["openfgl*"]
 [tool.hatch.build.targets.wheel]
 packages = ["openfgl"]
 
+[tool.black]
+extend-exclude = "^/openfgl/(?!flcore/fedala_sa/|utils/privacy_utils2\\.py)"

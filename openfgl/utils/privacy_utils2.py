@@ -1,15 +1,16 @@
+"""Gradient clipping and Laplace/Gaussian noise with a degree-calibrated sensitivity."""
 import numpy as np
 import torch
 
 def clip_gradients(net: torch.nn.Module, loss_train: torch.Tensor, num_train: int, dp_mech: str, grad_clip: float):
-    # Scalar loss (single value): standard global-norm gradient clipping
+    """Clip per-sample gradients (L1 for Laplace, L2 for Gaussian) and store their mean
+    in ``.grad``.
+    """
     if loss_train.dim() == 0:
         loss_train.backward()
-        # Global Norm Clipping (Safe Mode)
         torch.nn.utils.clip_grad_norm_(net.parameters(), max_norm=grad_clip)
         return
 
-    # Per-sample loss vector (reduction='none'): per-sample gradient clipping
     clipped_grads = {name: torch.zeros_like(param) for name, param in net.named_parameters()}
     
     for iter in range(num_train):
@@ -32,6 +33,7 @@ def clip_gradients(net: torch.nn.Module, loss_train: torch.Tensor, num_train: in
             param.grad = clipped_grads[name]
 
 def Laplace_noise(args, dataset_size: int, x: torch.FloatTensor, sensitivity_multiplier=1.0):
+    """Laplace noise for one query, with the round budget split as in OpenFGL."""
     client_frac = getattr(args, 'client_frac', 0.1)
     times = args.num_rounds * client_frac
     each_query_eps = args.dp_eps / times
@@ -42,11 +44,11 @@ def Laplace_noise(args, dataset_size: int, x: torch.FloatTensor, sensitivity_mul
     return noise
 
 def Gaussian_noise(args, dataset_size: int, x: torch.FloatTensor, sensitivity_multiplier=1.0):
+    """Gaussian noise for one query, with the (eps, delta) budget split over rounds."""
     client_frac = getattr(args, 'client_frac', 0.1)
     times = args.num_rounds * client_frac
     each_query_eps = args.dp_eps / times
     
-    # Fall back to a default delta of 1e-5 if dp_delta is not set
     delta_val = getattr(args, 'dp_delta', 1e-5)
     each_query_delta = delta_val / times
     
@@ -58,6 +60,9 @@ def Gaussian_noise(args, dataset_size: int, x: torch.FloatTensor, sensitivity_mu
     return noise
 
 def add_noise(args, net: torch.nn.Module, dataset_size: int, avg_degree=None):
+    """Add DP noise to every trainable parameter; with structure awareness the
+    sensitivity grows with ``log(1 + avg_degree)``.
+    """
     sensitivity_multiplier = 1.0
     if avg_degree is not None and getattr(args, 'use_structure_aware', False):
         sensitivity_multiplier = 1.0 + np.log(1.0 + avg_degree) * 0.1

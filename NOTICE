@@ -12,9 +12,8 @@ the MIT License; see LICENSE for the original copyright notice.
 Files added or substantially authored as part of this project:
   - openfgl/flcore/fedala_sa/         (client.py, server.py, __init__.py, config)
   - openfgl/utils/privacy_utils2.py   (structure-aware differential privacy)
-  - run_fedala_sa.py                  (main benchmark harness)
-  - run_reproduction.py              (FedALA baseline reproduction)
-  - plots.py                          (figure generation)
+  - main.py, args.py, structure_aware.py, reproduce.py, log_plots.py
+    and src/                          (benchmark harness, reproduction, figures)
   - small edits to openfgl/utils/basic_utils.py (algorithm registry)
 
 These additions are also released under the MIT License.

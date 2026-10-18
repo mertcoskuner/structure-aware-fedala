@@ -1,6 +1,5 @@
-"""
-FedALA Configuration
-Configuration parameters for Federated Adaptive Local Aggregation (FedALA) algorithm
+"""FedALA Configuration Configuration parameters for Federated Adaptive Local
+Aggregation (FedALA) algorithm.
 """
 
 config = {

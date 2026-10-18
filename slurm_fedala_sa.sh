@@ -26,6 +26,6 @@ cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
 python -m pip install -e .
 
 echo "Starting structure-aware FedALA benchmark (3 options + DP)..."
-python run_fedala_sa.py
+python main.py --experiment structure_aware
 
 echo "Done."

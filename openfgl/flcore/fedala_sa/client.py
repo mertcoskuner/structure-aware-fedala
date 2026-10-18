@@ -5,17 +5,11 @@ from openfgl.flcore.base import BaseClient
 from openfgl.flcore.fedala.fedala_config import config
 
 
-try:
-    from openfgl.utils.privacy_utils2 import clip_gradients, add_noise
-except ImportError:
-    print("Warning: could not import openfgl.utils.privacy_utils2; DP disabled.")
-    def clip_gradients(*args, **kwargs): pass
-    def add_noise(*args, **kwargs): pass
+from openfgl.utils.privacy_utils2 import add_noise, clip_gradients
+
 
 class ALAModule(nn.Module):
-    """
-    Adaptive Local Aggregation (ALA) Module
-    """
+    """Adaptive Local Aggregation (ALA) Module."""
     
     def __init__(self, model, init_weight=0.5, target_layers=None):
         super(ALAModule, self).__init__()
@@ -38,8 +32,10 @@ class ALAModule(nn.Module):
             self.ala_weights[ala_name] = nn.Parameter(init_val)
     
     def aggregate(self, local_params, global_params):
+        """Blend local and global parameters with the sigmoid of the learned per-element
+        weights.
+        """
         aggregated = {}
-        # Map the global parameter list onto local parameter names by order
         ordered_names = [n for n in local_params.keys()]
         global_dict = {
             name: param
@@ -58,17 +54,21 @@ class ALAModule(nn.Module):
         return aggregated
     
     def get_weights(self):
+        """Return the current blending weights (after the sigmoid)."""
         return {name: torch.sigmoid(w) for name, w in self.ala_weights.items()}
 
 
 class FedALAClient(BaseClient):
+    """FedALA client with the structure-aware options: 1 degree-weighted aggregation, 2
+    proximal term (with optional degree-calibrated DP), 3 ALA on the classifier layers
+    only.
+    """
     def __init__(self, args, client_id, data, data_dir, message_pool, device):
         super(FedALAClient, self).__init__(args, client_id, data, data_dir, message_pool, device, personalized=True)
         
         self.fedala_sa_option = getattr(args, 'fedala_sa_option', None)
-        self.mu = getattr(args, 'fedala_sa_mu', 0.01) # Proximal term weight
+        self.mu = getattr(args, 'fedala_sa_mu', 0.01)
         
-        # Option 3: Classifier only logic
         target_layers = None
         if self.fedala_sa_option == 3:
             all_names = [n for n, _ in self.task.model.named_parameters()]
@@ -98,15 +98,15 @@ class FedALAClient(BaseClient):
                 self.avg_degree = num_edges / num_nodes
             
     def _save_local_params(self):
+        """Snapshot the local parameters for the next ALA step."""
         self.prev_local_params = {
             name: param.data.clone() 
             for name, param in self.task.model.named_parameters()
         }
 
     def train_prox(self):
-        """
-        Train with Proximal Term (Option 2) + Structure-Aware Privacy
-        Loss = TaskLoss + (mu / 2) * ||w - w_global||^2
+        """Local training with the proximal term ``(mu / 2) * ||w - w_global||^2``, with
+        per-sample clipping and noise when DP is on.
         """
         global_params = {n: p.data.clone().detach() for n, p in self.task.model.named_parameters()}
         
@@ -124,7 +124,6 @@ class FedALAClient(BaseClient):
             else:
                 train_mask = torch.ones(data.y.shape[0], dtype=torch.bool, device=data.y.device)
 
-            # Forward pass
             embedding, logits = self.task.model(data)
             
             
@@ -161,23 +160,23 @@ class FedALAClient(BaseClient):
                 self.task.optim.step()
 
     def execute(self):
+        """Initialise the local model with ALA, train locally, then update the ALA
+        weights.
+        """
         if self.prev_local_params is None:
             self._save_local_params()
         
         global_params = self.message_pool["server"]["weight"]
         
-        # Aggregate
         aggregated_params = self.ala_module.aggregate(
             self.prev_local_params,
             global_params
         )
         
-        # Apply aggregated parameters
         with torch.no_grad():
             for name, param in self.task.model.named_parameters():
                 param.data.copy_(aggregated_params[name])
         
-        # Train
         if self.fedala_sa_option == 2:
             self.train_prox()
         else:
@@ -187,7 +186,9 @@ class FedALAClient(BaseClient):
         self._save_local_params()
 
     def _update_ala_weights(self):
-        # Standard ALA weight update
+        """Fit the ALA weights on the local training loss; failures leave the weights
+        unchanged.
+        """
         self.task.model.eval() 
         global_params = self.message_pool["server"]["weight"]
         
@@ -212,7 +213,6 @@ class FedALAClient(BaseClient):
                 else:
                     temp_params[name] = global_dict[name].detach()
             
-            # Forward pass via functional_call so gradients flow to the ALA weights
             state_dict = dict(self.task.model.named_buffers())
             state_dict.update(temp_params)
             
@@ -228,11 +228,14 @@ class FedALAClient(BaseClient):
                 
                 loss.backward()
                 self.ala_optimizer.step()
-            except Exception as e:
+            except Exception:
             
                 pass
 
     def send_message(self):
+        """Send the local weights and sample count (and the average degree for option
+        1).
+        """
         msg = {
             "num_samples": self.task.num_samples,
             "weight": list(self.task.model.parameters()),

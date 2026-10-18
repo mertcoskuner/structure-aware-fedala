@@ -24,6 +24,6 @@ cd "${SLURM_SUBMIT_DIR:-$(pwd)}"
 python -m pip install -e .
 
 echo "Starting vanilla FedALA reproduction..."
-python run_reproduction.py
+python main.py --experiment reproduce
 
 echo "Done."
